@@ -292,3 +292,98 @@ def show_windows_directory_stats(path: str) -> None:
     print(f"Системных: {attributes['system']}")
     print(f"Только для чтения: {attributes['readonly']}")
 
+
+def find_duplicate_files_recursive(
+    path: str,
+    checksum_func: Callable = None,
+    visited: Set[str] = None
+) -> Dict[str, List[str]]:
+    """Рекурсивный поиск дубликатов файлов по содержимому."""
+
+    if visited is None:
+        visited = set()
+
+    def calculate_checksum(file_path):
+        hasher = hashlib.sha256()
+
+        with open(file_path, "rb") as file:
+            while True:
+                block = file.read(65536)
+
+                if not block:
+                    break
+
+                hasher.update(block)
+
+        return hasher.hexdigest()
+
+    if checksum_func is None:
+        checksum_func = calculate_checksum
+
+    hashes = {}
+
+    def search_recursive(current_path):
+        real_path = os.path.normcase(
+            os.path.realpath(current_path)
+        )
+
+        if real_path in visited:
+            return
+
+        visited.add(real_path)
+
+        success, items = navigation.list_directory(current_path)
+
+        if not success:
+            return
+
+        for item in items:
+            full_path = os.path.join(current_path, item["name"])
+
+            if os.path.islink(full_path):
+                continue
+
+            if hasattr(os.path, "isjunction") and os.path.isjunction(full_path):
+                continue
+
+            attrs = utils.get_windows_attributes(full_path)
+
+            if attrs == utils.INVALID_FILE_ATTRIBUTES:
+                continue
+
+            if attrs & utils.FILE_ATTRIBUTE_SYSTEM:
+                continue
+
+            if item["type"] == "file":
+                file_real_path = os.path.normcase(
+                    os.path.realpath(full_path)
+                )
+
+                if file_real_path in visited:
+                    continue
+
+                try:
+                    file_hash = checksum_func(full_path)
+                except OSError:
+                    continue
+
+                visited.add(file_real_path)
+
+                if file_hash not in hashes:
+                    hashes[file_hash] = []
+
+                hashes[file_hash].append(full_path)
+
+            elif item["type"] == "dir":
+                search_recursive(full_path)
+
+    search_recursive(path)
+
+    duplicates = {}
+
+    for file_hash, paths in hashes.items():
+        if len(paths) > 1:
+            duplicates[file_hash] = paths
+
+    return duplicates
+

@@ -1,10 +1,9 @@
-
 import os
-from typing import Tuple, Dict
+import hashlib
+from typing import Tuple, Dict, List, Set, Callable
 
 import navigation
 import utils
-
 
 def count_files(path: str) -> Tuple[bool, int]:
     """Рекурсивный подсчёт файлов в каталоге Windows."""

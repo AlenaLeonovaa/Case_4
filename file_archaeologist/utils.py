@@ -62,7 +62,6 @@ def validate_windows_path(path):
     if len(raw) > MAX_PATH_LENGTH:
         return False, (
             f"path length {len(raw)} exceeds the {MAX_PATH_LENGTH}-character "
-            "limit (long paths are not supported at stage I)"
         )
 
     normalized = raw.replace("/", "\\")

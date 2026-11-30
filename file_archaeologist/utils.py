@@ -156,7 +156,7 @@ def validate_windows_path_recursive(path, depth=0, _problems=None):
 
     parent = get_parent_path(raw)
     if parent == raw:
-        # Reached the drive root (e.g. "C:\\").
+        # Reached the drive root
         ok, reason = _validate_root(raw)
         if not ok:
             _problems.append(f"{raw}: {reason}")

@@ -1,18 +1,12 @@
-from __future__ import annotations
-
 import os
 import platform
-import stat
 from pathlib import Path
-from typing import List, Tuple, Union
 
 try:
     import ctypes
     HAS_CTYPES = True
 except ImportError:  # pragma: no cover - ctypes is stdlib, but be safe
     HAS_CTYPES = False
-
-PathString = Union[str, Path]
 
 # Windows-specific constants.
 FORBIDDEN_CHARS = set('/:*?"<>|')

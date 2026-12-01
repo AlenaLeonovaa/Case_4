@@ -126,7 +126,7 @@ def main():
     while True:
         display_main_menu(current_path)
         try:
-            command = input("> ").strip()
+            command = input("Enter a command(empty to cancel)").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nGoodbye.")
             sys.exit(0)

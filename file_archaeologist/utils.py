@@ -225,7 +225,9 @@ def collect_windows_metadata_recursive(path, max_depth=10, _depth=0, _visited=No
             node["files"] += 1
             node["size"] += st.st_size
 
-            ext = os.path.splitext(name)[1].lower() or "<none>"
+            ext = os.path.splitext(name)[1].lower()
+            if ext == '':
+                ext = '<none>'
             node["extensions"][ext] = node["extensions"].get(ext, 0) + 1
 
             attrs = get_windows_attributes(child)

@@ -254,22 +254,18 @@ def resolve_long_paths_recursive(path, prefix=LONG_PATH_PREFIX, _depth=0):
     if not raw:
         return raw
 
-    # Already extended -- nothing to do.
     if raw.startswith(LONG_PATH_PREFIX):
         return raw
 
     if len(raw) <= MAX_PATH_LENGTH:
         return raw
 
-    # UNC path: \\server\share\... -> \\?\UNC\server\share\...
     if raw.startswith("\\\\"):
         return LONG_PATH_UNC_PREFIX + raw.lstrip("\\")
 
-    # Local absolute path: C:\... -> \\?\C:\...
     if len(raw) >= 2 and raw[1] == ":":
         return prefix + raw
 
-    # Relative long path -- resolve the parent first, then append the name.
     parent = get_parent_path(raw)
     resolved_parent = resolve_long_paths_recursive(parent, prefix, _depth + 1)
     name = os.path.basename(raw.rstrip("\\"))

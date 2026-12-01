@@ -27,7 +27,6 @@ def display_windows_banner():
 
 
 def display_main_menu(current_path):
-    print()
     print(f"Current path: {current_path}")
 
     try:

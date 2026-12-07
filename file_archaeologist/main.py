@@ -1,4 +1,3 @@
-from __future__ import annotations
 import sys
 import utils
 import navigation
@@ -28,7 +27,6 @@ def display_windows_banner():
 
 
 def display_main_menu(current_path):
-    print()
     print(f"Current path: {current_path}")
 
     try:
@@ -128,7 +126,7 @@ def main():
     while True:
         display_main_menu(current_path)
         try:
-            command = input("> ").strip()
+            command = input("Enter a command(empty to cancel)").strip()
         except (EOFError, KeyboardInterrupt):
             print("\nGoodbye.")
             sys.exit(0)

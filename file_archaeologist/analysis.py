@@ -1,12 +1,14 @@
 import os
 import hashlib
-from typing import Tuple, Dict, List, Set, Callable
+from datetime import datetime, timedelta
+from typing import Tuple, Dict, List, Set, Callable, Any
 
 import navigation
 import utils
 
+
 def count_files(path: str) -> Tuple[bool, int]:
-    """Рекурсивный подсчёт файлов в каталоге Windows."""
+    """Recursively count files in a Windows directory."""
 
     visited = set()
 
@@ -59,7 +61,7 @@ def count_files(path: str) -> Tuple[bool, int]:
 
 
 def count_bytes(path: str) -> Tuple[bool, int]:
-    """Рекурсивный подсчёт общего размера файлов в каталоге Windows."""
+    """Recursively calculate the total file size in a Windows directory."""
 
     visited = set()
 
@@ -112,7 +114,7 @@ def count_bytes(path: str) -> Tuple[bool, int]:
 
 
 def analyze_windows_file_types(path: str) -> Tuple[bool, Dict[str, Dict[str, int]]]:
-    """Рекурсивный анализ файлов по расширениям."""
+    """Recursively analyze files by their extensions."""
 
     visited = set()
 
@@ -185,7 +187,7 @@ def analyze_windows_file_types(path: str) -> Tuple[bool, Dict[str, Dict[str, int
 
 
 def get_windows_file_attributes_stats(path: str) -> Tuple[bool, Dict[str, int]]:
-    """Рекурсивный подсчёт файлов с атрибутами Windows."""
+    """Recursively count files with Windows attributes."""
 
     visited = set()
 
@@ -250,7 +252,7 @@ def get_windows_file_attributes_stats(path: str) -> Tuple[bool, Dict[str, int]]:
 
 
 def show_windows_directory_stats(path: str) -> None:
-    """Вывод общей статистики каталога Windows."""
+    """Display general Windows directory statistics."""
 
     files_success, files_count = count_files(path)
 
@@ -266,31 +268,31 @@ def show_windows_directory_stats(path: str) -> None:
         types_success,
         attrs_success
     ]):
-        print("Ошибка: не удалось получить статистику каталога.")
+        print("Error: failed to get directory statistics.")
         return
 
-    print("\nСТАТИСТИКА КАТАЛОГА")
-    print(f"Путь: {path}")
+    print("\nDIRECTORY STATISTICS")
+    print(f"Path: {path}")
 
-    print(f"\nКоличество файлов: {files_count}")
-    print(f"Общий размер: {utils.format_size(total_bytes)}")
+    print(f"\nNumber of files: {files_count}")
+    print(f"Total size: {utils.format_size(total_bytes)}")
 
-    print("\nТипы файлов:")
+    print("\nFile types:")
 
     if not file_types:
-        print("Файлы не найдены.")
+        print("No files found.")
     else:
         for extension, data in sorted(file_types.items()):
             print(
                 f"{extension}: "
-                f"{data['count']} шт., "
+                f"{data['count']} files, "
                 f"{utils.format_size(data['size'])}"
             )
 
-    print("\nАтрибуты файлов:")
-    print(f"Скрытых: {attributes['hidden']}")
-    print(f"Системных: {attributes['system']}")
-    print(f"Только для чтения: {attributes['readonly']}")
+    print("\nFile attributes:")
+    print(f"Hidden: {attributes['hidden']}")
+    print(f"System: {attributes['system']}")
+    print(f"Read-only: {attributes['readonly']}")
 
 
 def find_duplicate_files_recursive(
@@ -298,7 +300,7 @@ def find_duplicate_files_recursive(
     checksum_func: Callable = None,
     visited: Set[str] = None
 ) -> Dict[str, List[str]]:
-    """Рекурсивный поиск дубликатов файлов по содержимому."""
+    """Recursively find duplicate files by their content."""
 
     if visited is None:
         visited = set()
@@ -393,7 +395,7 @@ def analyze_file_dependencies_recursive(
     target_extensions: List[str] = None,
     dependency_tree: Dict[str, List[str]] = None
 ) -> Dict[str, Any]:
-    """Рекурсивный анализ зависимостей между файлами."""
+    """Recursively analyze dependencies between files."""
 
     if target_extensions is None:
         target_extensions = [".cpp", ".h", ".hpp", ".c"]
@@ -450,7 +452,7 @@ def analyze_file_dependencies_recursive(
 
     collect_files(root_path)
 
-    # Анализируем содержимое найденных файлов
+    # Analyze the contents of the collected files
 
     for file_path in sorted(files):
 
@@ -505,7 +507,7 @@ def analyze_file_dependencies_recursive(
         except OSError:
             continue
 
-    # Поиск циклов и построение дерева
+    # Detect cycles and build the dependency tree
 
     cycles = []
     lines = []
@@ -522,11 +524,11 @@ def analyze_file_dependencies_recursive(
             start = active.index(file_path)
             cycles.append(active[start:] + [file_path])
 
-            lines.append(indent + name + " [цикл]")
+            lines.append(indent + name + " [cycle]")
             return
 
         if file_path in processed:
-            lines.append(indent + name + " [уже показан]")
+            lines.append(indent + name + " [already shown]")
             return
 
         lines.append(indent + name)
@@ -559,3 +561,155 @@ def analyze_file_dependencies_recursive(
         "visualization": "\n".join(lines)
     }
 
+
+def predict_storage_growth_recursive(
+    path: str,
+    days_back: int = 30,
+    growth_data: Dict[str, List] = None
+) -> Dict[str, float]:
+    """Recursively predict storage growth."""
+
+    if days_back < 1:
+        raise ValueError("The number of days must be positive")
+
+    if growth_data is None:
+        growth_data = {}
+
+    today = datetime.now().date()
+    start_date = today - timedelta(days=days_back - 1)
+
+    visited = set()
+    rates = {}
+
+    # Linear regression function
+
+    def linear_regression(sizes):
+
+        n = len(sizes)
+
+        mean_x = (n - 1) / 2
+        mean_y = sum(sizes) / n
+
+        numerator = 0
+        denominator = 0
+
+        for i in range(n):
+            numerator += (i - mean_x) * (sizes[i] - mean_y)
+            denominator += (i - mean_x) ** 2
+
+        if denominator == 0:
+            return 0.0
+
+        return numerator / denominator
+
+    # Smooth weekly fluctuations
+
+    def smooth_weekly(sizes):
+
+        smoothed = []
+
+        for i in range(6, len(sizes)):
+            week = sizes[i - 6:i + 1]
+            smoothed.append(sum(week) / 7)
+
+        return smoothed
+
+    # Recursive data collection
+
+    def collect_growth(current_path):
+
+        real_path = os.path.normcase(os.path.realpath(current_path))
+
+        if real_path in visited:
+            return None
+
+        visited.add(real_path)
+
+        success, items = navigation.list_directory(current_path)
+
+        if not success:
+            return None
+
+        daily_sizes = [0] * (days_back + 1)
+
+        for item in items:
+
+            full_path = os.path.join(current_path, item["name"])
+
+            if os.path.islink(full_path):
+                continue
+
+            if hasattr(os.path, "isjunction") and os.path.isjunction(full_path):
+                continue
+
+            attrs = utils.get_windows_attributes(full_path)
+
+            if attrs == utils.INVALID_FILE_ATTRIBUTES:
+                continue
+
+            if attrs & utils.FILE_ATTRIBUTE_SYSTEM:
+                continue
+
+            if item["type"] == "file":
+
+                modified = datetime.strptime(
+                    item["modified"], "%Y-%m-%d %H:%M"
+                ).date()
+
+                if modified < start_date:
+                    daily_sizes[0] += item["size"]
+
+                elif modified <= today:
+                    day = (modified - start_date).days + 1
+                    daily_sizes[day] += item["size"]
+
+            elif item["type"] == "dir":
+
+                sub_sizes = collect_growth(full_path)
+
+                if sub_sizes is not None:
+
+                    for i in range(days_back + 1):
+                        daily_sizes[i] += sub_sizes[i]
+
+        # Calculate the cumulative file size
+
+        sizes = []
+        total = 0
+
+        for size in daily_sizes:
+            total += size
+            sizes.append(total / (1024 ** 2))
+
+        growth_data[real_path] = sizes
+
+        # Smooth weekly fluctuations
+
+        if days_back >= 14:
+            trend_sizes = smooth_weekly(sizes)
+        else:
+            trend_sizes = sizes
+
+        # Calculate the growth rate
+
+        rates[real_path] = linear_regression(trend_sizes)
+
+        return daily_sizes
+
+    collect_growth(path)
+
+    # Sort directories by growth rate
+
+    ranked = []
+
+    for folder, rate in rates.items():
+        ranked.append((rate, folder))
+
+    ranked.sort(reverse=True)
+
+    result = {}
+
+    for rate, folder in ranked:
+        result[folder] = rate
+
+    return result

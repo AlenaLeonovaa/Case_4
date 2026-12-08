@@ -4,7 +4,6 @@ import math
 import hashlib
 from collections import Counter
 from typing import List, Dict, Any, Optional, Tuple
-# Импортируем модули команды
 import utils
 import navigation
 import analysis
@@ -19,8 +18,6 @@ def find_files_windows(pattern: str, path: str, case_sensitive: bool = False) ->
     flags = 0 if case_sensitive else re.IGNORECASE
     regex = re.compile(f"^{regex_pattern}$", flags)
 
-    # Используем рекурсивный обход через функцию инженера
-    # или стандартный os.walk, так как это поиск.
     # Используем рекурсивный обход через функцию инженера навигации
     all_files = navigation.list_directory(path, recursive=True)
 
@@ -46,7 +43,7 @@ def find_by_windows_extension(extensions: List[str], path: str) -> List[str]:
         else:
             clean_extensions.append(ext.lower())
 
-    # Вызываем функцию аналитика для оптимизации
+    # Вызываем функцию аналитика
     # Она соберет статистику по типам, но нам нужны сами файлы
     analysis.analyze_windows_file_types(path)
 
@@ -54,7 +51,7 @@ def find_by_windows_extension(extensions: List[str], path: str) -> List[str]:
     all_files = navigation.list_directory(path, recursive=True)
 
     for file_path in all_files:
-        _, ext = os.path.splitext(file_path)  # Берем расширение из полного пути
+        _, ext = os.path.splitext(file_path)
         if ext.lower() in clean_extensions:
             found_files.append(file_path)
 
@@ -87,7 +84,6 @@ def find_windows_system_files(path: str) -> List[str]:
     system_files = []
     system_extensions = ['.exe', '.dll', '.sys']
 
-    # Используем функцию навигации для получения спецпапок
     special_folders = navigation.get_windows_special_folders()
 
     # Ищем в переданной папке и в системных папках
@@ -115,12 +111,10 @@ def format_windows_search_results(results: List[Any], search_type: str) -> None:
 
     if search_type == "large_files":
         for res in results:
-            # Используем format_size из utils
             size_str = utils.format_size(int(res['size_mb'] * 1024 * 1024))
-            print(f"Путь: {res['path']} | Размер: {size_str} | Тип: {res['type']}")
+            print(f"Путь: {res['path']}; Размер: {size_str}; Тип: {res['type']}")
 
     elif search_type == "attributes":
-        # Используем get_windows_file_attributes_stats из analysis
         stats = analysis.get_windows_file_attributes_stats(results[0] if results else "")
         print(f"Статистика атрибутов: {stats}")
         for file_path in results:
@@ -129,7 +123,7 @@ def format_windows_search_results(results: List[Any], search_type: str) -> None:
     else:
         for item in results:
             attrs = analysis.get_windows_file_attributes_stats(item)
-            print(f"- {item} | Атрибуты: {attrs}")
+            print(f"- {item}; Атрибуты: {attrs}")
 
 def search_menu_handler(current_path: str) -> bool:
     print("\n=== МЕНЮ ПОИСКА ===")
@@ -141,7 +135,6 @@ def search_menu_handler(current_path: str) -> bool:
 
     choice = input("Выберите действие: ")
 
-    # Используем match case
     match choice:
         case "1":
             pattern = input("Введите маску: ")
@@ -186,16 +179,11 @@ def recursive_content_search(
     if current_depth > max_depth:
         return results
 
-    # Создаем regex заранее
     regex = re.compile(search_pattern)
 
     try:
         with os.scandir(root_path) as entries:
             for entry in entries:
-                # Защита от циклов (symlinks)
-                if entry.is_symlink():
-                    continue
-
                 if entry.is_dir():
                     # Рекурсивный вызов
                     sub_results = recursive_content_search(
@@ -223,7 +211,6 @@ def recursive_content_search(
                                     if regex.search(line):
                                         line_numbers.append(i)
                         except Exception:
-                            # Запасной вариант для cp1251
                             try:
                                 with open(entry.path, 'r', encoding='cp1251', errors='ignore') as f:
                                     for i, line in enumerate(f, 1):
@@ -275,8 +262,6 @@ def smart_recursive_search(
     try:
         with os.scandir(root_path) as entries:
             for entry in entries:
-                if entry.is_symlink():
-                    continue
                 if entry.is_dir():
                     results.extend(smart_recursive_search(
                         entry.path, query, search_context, relevance_threshold,
@@ -298,13 +283,13 @@ def smart_recursive_search(
         file_words = file_name.lower().split()
 
         for word in query_words:
-            # TF (Term Frequency)
+            # TF
             tf = file_words.count(word) / len(file_words) if file_words else 0
-            # IDF (Inverse Document Frequency)
+            # IDF
             idf = math.log((total_docs + 1) / (doc_counts[word] + 1)) + 1
             score += tf * idf
 
-        # 3. Нормализация и порог
+        # 3. Фильтрация по порогу
         if score >= relevance_threshold:
             results.append((os.path.join(root_path, file_name), score))
 
@@ -334,9 +319,6 @@ def recursive_security_scan(
     try:
         with os.scandir(root_path) as entries:
             for entry in entries:
-                if entry.is_symlink():
-                    continue
-
                 if entry.is_dir():
                     sub_report = recursive_security_scan(
                         entry.path, security_rules, scan_context,
